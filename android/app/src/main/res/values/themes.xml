@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.AuraWall3D" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:statusBarColor">#0D1014</item>
+        <item name="android:navigationBarColor">#12161D</item>
+        <item name="android:windowBackground">#0D1014</item>
+    </style>
+</resources>
