@@ -1,0 +1,18 @@
+{
+  "name": "Chamak (चमक) — Free Wallpapers, Widgets & Curated AI",
+  "short_name": "Chamak",
+  "description": "Free forever Android app for Wallpapers, normal home-screen Widgets, and Curated wallpaper generation via open-source LLM.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
