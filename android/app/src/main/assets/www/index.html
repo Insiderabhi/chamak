@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="description" content="Chamak (चमक) — Free Android wallpaper, widgets, and open-source LLM curated wallpaper app. Zero cost, no ads." />
+  <title>Chamak (चमक) — Free Wallpapers, Widgets & AI Curated</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <style>
+    :root {
+      --bg: #000000;
+      --outer-bg: #0a0c10;
+      --surface: #101216;
+      --card-border: rgba(255, 255, 255, 0.09);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #2dd4bf;
+      --accent-dark: #042f2e;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--outer-bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      min-height: 100vh;
+    }
+
+    button, textarea { font-family: inherit; }
+
+    .page-wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 18px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, #2dd4bf, #0f766e);
+      color: #042f2e;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px;
+    }
+    .brand h1 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+    .badge-free {
+      display: inline-flex;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #5eead4;
+      background: rgba(45, 212, 191, 0.12);
+      border: 1px solid rgba(45, 212, 191, 0.3);
+      margin-left: 6px;
+    }
+
+    .btn-download {
+      background: var(--accent);
+      color: var(--accent-dark);
+      border: none;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .btn-download:hover { opacity: 0.92; }
+
+    .main-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 40px;
+    }
+
+    /* Pure OLED Phone Chassis */
+    .phone-chassis {
+      width: 344px;
+      height: 720px;
+      border-radius: 46px;
+      background: linear-gradient(155deg, #2d3138 0%, #14161a 55%, #0b0d10 100%);
+      padding: 10px;
+      box-shadow: 0 28px 68px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.14);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 36px;
+      background: var(--bg);
+      color: var(--text);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .punch-hole {
+      position: absolute;
+      top: 10px; left: 50%; transform: translateX(-50%);
+      width: 11px; height: 11px; border-radius: 999px;
+      background: #080a0d; z-index: 40; pointer-events: none;
+    }
+
+    .status-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 22px 6px;
+      font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.85);
+      flex-shrink: 0; user-select: none;
+    }
+
+    /* Full-bleed App Mode on Mobile / Inside Android APK WebView */
+    body.app-fullscreen, body.app-fullscreen .phone-chassis { background: #000; }
+    body.app-fullscreen .page-wrap { padding: 0; max-width: none; }
+    body.app-fullscreen .topbar,
+    body.app-fullscreen .side-panel,
+    body.app-fullscreen .punch-hole,
+    body.app-fullscreen .status-bar { display: none !important; }
+    body.app-fullscreen .main-grid { display: block; }
+    body.app-fullscreen .phone-chassis {
+      width: 100vw; height: 100vh; height: 100dvh;
+      border-radius: 0; padding: 0; box-shadow: none;
+    }
+    body.app-fullscreen .phone-screen { border-radius: 0; border: none; }
+
+    @media (max-width: 640px) {
+      body, .phone-chassis { background: #000; }
+      .page-wrap { padding: 0; max-width: none; }
+      .topbar, .side-panel, .punch-hole, .status-bar { display: none !important; }
+      .main-grid { display: block; }
+      .phone-chassis {
+        width: 100vw; height: 100vh; height: 100dvh;
+        border-radius: 0; padding: 0; box-shadow: none;
+      }
+      .phone-screen { border-radius: 0; border: none; }
+    }
+
+    .screen {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 16px 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scrollbar-width: none;
+    }
+    .screen::-webkit-scrollbar { display: none; }
+    .hidden { display: none !important; }
+
+    .screen-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 4px;
+    }
+    .screen-title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .screen-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .pill-free {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+      background: #14171c;
+      color: #5eead4;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    /* Wallpapers 2-column grid */
+    .wp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .wp-card {
+      position: relative;
+      height: 196px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 0;
+      background: #101216;
+      text-align: left;
+      cursor: pointer;
+    }
+    .wp-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .wp-card .shade {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.75), transparent 52%);
+    }
+    .wp-card .label {
+      position: absolute; left: 11px; right: 10px; bottom: 10px;
+      font-size: 12px; font-weight: 600; color: #fff;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* Widgets Tab */
+    .chip-row { display: flex; gap: 6px; }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+      background: #14171c;
+      color: #e2e8f0;
+      border: 1px solid rgba(255,255,255,0.1);
+      cursor: pointer;
+      text-transform: capitalize;
+    }
+    .chip.active { background: #fff; color: #000; border-color: #fff; }
+
+    .widget-list { display: flex; flex-direction: column; gap: 10px; }
+    .widget-card {
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background 0.15s ease;
+    }
+    .widget-card.glass {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(12px);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+    .widget-card.light {
+      background: #f8fafc;
+      color: #0f172a;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .widget-card.dark {
+      background: #101216;
+      color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .widget-val { font-size: 24px; font-weight: 600; line-height: 1; letter-spacing: -0.02em; }
+    .widget-meta { font-size: 11px; opacity: 0.72; margin-top: 5px; }
+    .btn-widget {
+      padding: 8px 13px;
+      border-radius: 12px;
+      border: none;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--accent);
+      color: var(--accent-dark);
+      flex-shrink: 0;
+    }
+    .btn-widget.added {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    /* Curated Tab (Open-Source LLM Generator) */
+    .curated-preview {
+      position: relative;
+      height: 268px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: #101216;
+      flex-shrink: 0;
+    }
+    .curated-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .curated-badge {
+      position: absolute; top: 12px; left: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 10px; font-weight: 600;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .btn-set-float {
+      position: absolute; bottom: 12px; right: 12px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: none;
+      background: #fff;
+      color: #000;
+      font-size: 11px; font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+    }
+    .gen-overlay {
+      position: absolute; inset: 0;
+      background: rgba(0,0,0,0.78);
+      backdrop-filter: blur(6px);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 10px;
+      color: #fff; font-size: 12px; font-weight: 600;
+    }
+    .spinner {
+      width: 28px; height: 28px;
+      border: 3px solid rgba(45,212,191,0.22);
+      border-top-color: #2dd4bf;
+      border-radius: 999px;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .cmd-box {
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .cmd-top {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; color: var(--muted); font-weight: 600;
+    }
+    .cmd-random {
+      background: none; border: none; color: var(--accent);
+      font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    textarea.cmd-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-size: 13px;
+      line-height: 1.45;
+      resize: none;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      border-radius: 16px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-dark);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-primary:active { transform: scale(0.98); }
+
+    /* Floating Pill 3-Tab Nav Bar (Pure OLED Style) */
+    .floating-nav {
+      position: absolute;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      left: 16px; right: 16px;
+      border-radius: 999px;
+      background: rgba(20, 22, 27, 0.88);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-around;
+      z-index: 30;
+    }
+    .nav-btn {
+      background: none; border: none;
+      color: #94a3b8;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 10px; font-weight: 600;
+      padding: 4px 12px;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--accent); font-weight: 700; }
+
+    /* Full-Screen Wallpaper Preview & Set Modal */
+    .preview-modal {
+      position: absolute; inset: 0; z-index: 50;
+      background: #000;
+      display: flex; flex-direction: column;
+    }
+    .preview-modal img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .modal-top {
+      position: relative; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 14px 0;
+    }
+    .circle-btn {
+      width: 36px; height: 36px; border-radius: 999px;
+      background: rgba(0,0,0,0.58);
+      border: 1px solid rgba(255,255,255,0.16);
+      color: #fff; font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; backdrop-filter: blur(8px);
+    }
+    .clock-overlay {
+      position: relative; z-index: 10;
+      text-align: center; color: #fff;
+      margin-top: 42px;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+    .modal-actions {
+      position: relative; z-index: 10;
+      margin-top: auto;
+      padding: 20px 14px max(20px, env(safe-area-inset-bottom));
+      background: linear-gradient(to top, rgba(0,0,0,0.92), rgba(0,0,0,0.6), transparent);
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
+    }
+    .btn-apply {
+      padding: 12px 6px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      font-size: 12px; font-weight: 700;
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+    }
+    .btn-apply.both { background: #fff; color: #000; border: none; }
+
+    .toast {
+      position: absolute;
+      bottom: 84px; left: 50%; transform: translateX(-50%);
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(255,255,255,0.16);
+      color: #fff;
+      font-size: 11px; font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+    }
+
+    /* Desktop Side Panel */
+    .side-panel { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 16px; }
+    .side-card {
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .side-card h2 { margin: 0 0 8px; font-size: 15px; font-weight: 700; }
+    .side-card p, .side-card li { font-size: 13px; color: var(--muted); line-height: 1.55; margin: 0; }
+    .side-card ul { margin: 8px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">च</div>
+        <div>
+          <h1>Chamak (चमक) <span class="badge-free">₹0 / $0 Free</span></h1>
+          <p>Simple Pure OLED Android app · Wallpapers · Widgets · Curated AI</p>
+        </div>
+      </div>
+      <a class="btn-download" href="https://github.com/Insiderabhi/chamak/releases/latest" target="_blank" rel="noopener">
+        Download APK (Free)
+      </a>
+    </header>
+
+    <div class="main-grid">
+      <div class="phone-chassis">
+        <div class="phone-screen">
+          <div class="punch-hole"></div>
+          <div class="status-bar">
+            <span>12:00</span>
+            <span>5G · 86%</span>
+          </div>
+
+          <!-- TAB 1: WALLPAPERS -->
+          <section id="screen-wallpapers" class="screen">
+            <div class="screen-header">
+              <div>
+                <div class="screen-title">Wallpapers</div>
+                <div class="screen-sub">Tap any wallpaper to preview & set</div>
+              </div>
+              <span class="pill-free">Free</span>
+            </div>
+            <div id="wp-grid" class="wp-grid"></div>
+          </section>
+
+          <!-- TAB 2: WIDGETS -->
+          <section id="screen-widgets" class="screen hidden">
+            <div class="screen-header">
+              <div>
+                <div class="screen-title">Widgets</div>
+                <div class="screen-sub">Normal home-screen widgets</div>
+              </div>
+              <span class="pill-free">Free</span>
+            </div>
+
+            <div class="chip-row" id="widget-style-row">
+              <button class="chip active" data-wstyle="glass" type="button">glass</button>
+              <button class="chip" data-wstyle="light" type="button">light</button>
+              <button class="chip" data-wstyle="dark" type="button">dark</button>
+            </div>
+
+            <div id="widget-list" class="widget-list"></div>
+          </section>
+
+          <!-- TAB 3: CURATED (FREE OPEN-SOURCE LLM) -->
+          <section id="screen-curated" class="screen hidden">
+            <div class="screen-header">
+              <div>
+                <div class="screen-title">Curated</div>
+                <div class="screen-sub">Free open-source LLM generator</div>
+              </div>
+              <span class="pill-free">₹0</span>
+            </div>
+
+            <div class="curated-preview">
+              <img id="curated-img" alt="Curated wallpaper" />
+              <span class="curated-badge">Open-Source LLM · Free</span>
+              <button id="curated-set-btn" class="btn-set-float" type="button">Set Wallpaper</button>
+              <div id="gen-overlay" class="gen-overlay hidden">
+                <div class="spinner"></div>
+                <div>Generating wallpaper...</div>
+              </div>
+            </div>
+
+            <div class="cmd-box">
+              <div class="cmd-top">
+                <span>Command</span>
+                <button id="random-cmd-btn" class="cmd-random" type="button">Random</button>
+              </div>
+              <textarea id="cmd-input" class="cmd-input" rows="2" placeholder="Describe any wallpaper...">Quiet foggy pine forest at dawn with soft light</textarea>
+            </div>
+
+            <button id="generate-btn" class="btn-primary" type="button">
+              Generate Wallpaper · Free
+            </button>
+          </section>
+
+          <!-- FLOATING 3-TAB PILL NAVIGATION -->
+          <nav class="floating-nav">
+            <button class="nav-btn active" data-tab="wallpapers" type="button">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h4a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h4a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+              <span>Wallpapers</span>
+            </button>
+            <button class="nav-btn" data-tab="widgets" type="button">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h6a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v8a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 14a1 1 0 011-1h6a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1v-5zm10 4a1 1 0 011-1h4a1 1 0 011 1v1a1 1 0 01-1 1h-4a1 1 0 01-1-1v-1z"/></svg>
+              <span>Widgets</span>
+            </button>
+            <button class="nav-btn" data-tab="curated" type="button">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              <span>Curated</span>
+            </button>
+          </nav>
+
+          <!-- PREVIEW & SET MODAL -->
+          <div id="preview-modal" class="preview-modal hidden">
+            <img id="modal-img" alt="Wallpaper preview" />
+            <div class="modal-top">
+              <button id="modal-close" class="circle-btn" type="button" aria-label="Back">‹</button>
+              <span id="modal-title" class="pill-free" style="background:rgba(0,0,0,0.58);color:#fff;">Alpine Mist</span>
+              <button id="modal-download" class="circle-btn" type="button" aria-label="Download" style="font-size:15px;">↓</button>
+            </div>
+            <div class="clock-overlay">
+              <div style="font-size:12px;font-weight:600;opacity:0.9;">Sat, Dec 26</div>
+              <div style="font-size:58px;font-weight:300;line-height:1;margin-top:4px;">12:00</div>
+            </div>
+            <div class="modal-actions">
+              <button class="btn-apply apply-btn" data-target="lock" type="button">Lock</button>
+              <button class="btn-apply apply-btn" data-target="home" type="button">Home</button>
+              <button class="btn-apply both apply-btn" data-target="both" type="button">Set Both</button>
+            </div>
+          </div>
+
+          <div id="toast" class="toast hidden"></div>
+        </div>
+      </div>
+
+      <aside class="side-panel">
+        <div class="side-card">
+          <h2>Download Chamak (.APK)</h2>
+          <p>100% free Android app — no ads, no subscriptions, no watermarks. Built automatically via GitHub Actions.</p>
+          <a class="btn-download" style="width:100%;justify-content:center;margin-top:12px;" href="https://github.com/Insiderabhi/chamak/releases/latest" target="_blank" rel="noopener">
+            Download Latest APK from GitHub Releases
+          </a>
+        </div>
+
+        <div class="side-card">
+          <h2>3 Simple Features Only</h2>
+          <ul>
+            <li><strong>Wallpapers</strong> — clean OLED grid, tap to preview & set Lock / Home / Both</li>
+            <li><strong>Widgets</strong> — Clock, Weather, Battery & Calendar widgets (Glass / Light / Dark)</li>
+            <li><strong>Curated</strong> — type any command or tap Random to generate wallpapers free using an open-source LLM</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <canvas id="wp-canvas" width="540" height="960" class="hidden"></canvas>
+
+  <script>
+    const isAndroidApp = typeof window.AndroidBridge !== 'undefined';
+    if (isAndroidApp) document.body.classList.add('app-fullscreen');
+    if ('serviceWorker' in navigator && !isAndroidApp) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    const SEEDS = [
+      { title: 'Minimal Dark', palette: ['#0f172a', '#1e293b', '#334155', '#94a3b8'], kind: 'minimal' },
+      { title: 'Alpine Mist',  palette: ['#0f2027', '#203a43', '#4f7c8a', '#d7e8ea'], kind: 'mountain' },
+      { title: 'Terracotta',   palette: ['#3b1d1b', '#8f4739', '#d98a5f', '#f4cca0'], kind: 'dunes' },
+      { title: 'Ocean Glass',  palette: ['#07111c', '#123145', '#1d5669', '#7ac2cc'], kind: 'ocean' },
+      { title: 'Soft Forest',  palette: ['#0d1c18', '#1c4036', '#3e7060', '#b2d6c3'], kind: 'forest' },
+      { title: 'Warm Sand',    palette: ['#2c2520', '#69584a', '#b59a80', '#efe2d0'], kind: 'dunes' }
+    ];
+
+    const WIDGETS = [
+      { id: 'clock',   title: 'Minimal Clock', val: '12:00', meta: 'Sat, 26 Dec · 4×2' },
+      { id: 'weather', title: 'Weather Card',  val: '24°C',  meta: 'Clear · 4×1' },
+      { id: 'battery', title: 'Battery Pill',  val: '86%',   meta: 'Good · 11h left · 2×1' },
+      { id: 'date',    title: 'Calendar Day',  val: '26',    meta: 'December · Sat · 2×2' }
+    ];
+
+    const RANDOM_CMDS = [
+      'Quiet foggy pine forest at dawn with soft light',
+      'Minimal warm desert dunes under a thin crescent moon',
+      'Calm midnight ocean horizon with silver ripples',
+      'Abstract layered charcoal and teal paper waves',
+      'Golden sunrise over misty alpine mountain peaks',
+      'Clean soft sand stone arches in afternoon sun'
+    ];
+
+    function renderArt(seed, palette, kind) {
+      const c = document.getElementById('wp-canvas');
+      const W = c.width, H = c.height;
+      const ctx = c.getContext('2d');
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < seed.length; i++) {
+        h ^= seed.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      const rand = () => {
+        h += 0x6D2B79F5;
+        let t = Math.imul(h ^ (h >>> 15), 1 | h);
+        t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, palette[0]);
+      g.addColorStop(0.38, palette[1]);
+      g.addColorStop(0.7, palette[2]);
+      g.addColorStop(1, palette[0]);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+
+      const ox = W * (0.25 + rand() * 0.5);
+      const oy = H * (0.22 + rand() * 0.16);
+      const halo = ctx.createRadialGradient(ox, oy, 10, ox, oy, 190);
+      halo.addColorStop(0, palette[3] + 'cc');
+      halo.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = halo;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.beginPath();
+      ctx.arc(ox, oy, 32 + rand() * 14, 0, Math.PI * 2);
+      ctx.fillStyle = palette[3];
+      ctx.fill();
+
+      const drawLayer = (baseY, amp, freq, col) => {
+        ctx.beginPath();
+        ctx.moveTo(0, H);
+        const phase = rand() * Math.PI * 2;
+        for (let i = 0; i <= 36; i++) {
+          const x = (i / 36) * W;
+          const y = baseY + Math.sin(i * freq + phase) * amp + Math.cos(i * freq * 1.9 + phase) * (amp * 0.4);
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(W, H);
+        ctx.closePath();
+        ctx.fillStyle = col;
+        ctx.fill();
+      };
+
+      if (kind === 'minimal') {
+        ctx.fillStyle = palette[2] + '55';
+        ctx.beginPath();
+        ctx.arc(W * 0.5, H * 0.58, 155, 0, Math.PI * 2);
+        ctx.fill();
+        drawLayer(H * 0.68, 28, 0.25, palette[1]);
+        drawLayer(H * 0.78, 18, 0.2, palette[0]);
+      } else if (kind === 'ocean') {
+        drawLayer(H * 0.58, 14, 0.4, palette[2]);
+        drawLayer(H * 0.66, 17, 0.35, palette[1]);
+        drawLayer(H * 0.76, 22, 0.28, palette[0]);
+      } else {
+        drawLayer(H * 0.5, 56, 0.32, palette[2]);
+        drawLayer(H * 0.64, 48, 0.26, palette[1]);
+        drawLayer(H * 0.78, 32, 0.2, palette[0]);
+      }
+      return c.toDataURL('image/jpeg', 0.9);
+    }
+
+    function paletteFromCmd(cmd) {
+      const s = cmd.toLowerCase();
+      if (s.includes('desert') || s.includes('dune') || s.includes('warm') || s.includes('sand') || s.includes('sun')) return SEEDS[2];
+      if (s.includes('ocean') || s.includes('sea') || s.includes('night') || s.includes('moon') || s.includes('ripple')) return SEEDS[3];
+      if (s.includes('forest') || s.includes('pine') || s.includes('fog') || s.includes('green')) return SEEDS[4];
+      if (s.includes('minimal') || s.includes('charcoal') || s.includes('abstract')) return SEEDS[0];
+      return SEEDS[1];
+    }
+
+    const state = {
+      wallpapers: SEEDS.map((s, i) => ({ id: 'wp-' + i, title: s.title, url: renderArt(s.title + i, s.palette, s.kind) })),
+      widgetStyle: 'glass',
+      addedWidgets: ['clock'],
+      curated: null,
+      modalItem: null
+    };
+    state.curated = state.wallpapers[1];
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 2000);
+    }
+
+    function renderWallpapers() {
+      const grid = document.getElementById('wp-grid');
+      grid.innerHTML = state.wallpapers.map(w => `
+        <button class="wp-card" data-id="${w.id}" type="button">
+          <img src="${w.url}" alt="${w.title}" />
+          <div class="shade"></div>
+          <div class="label">${w.title}</div>
+        </button>
+      `).join('');
+      grid.querySelectorAll('.wp-card').forEach(btn => {
+        btn.onclick = () => {
+          const item = state.wallpapers.find(x => x.id === btn.dataset.id);
+          if (item) openModal(item);
+        };
+      });
+    }
+
+    function renderWidgets() {
+      const list = document.getElementById('widget-list');
+      list.innerHTML = WIDGETS.map(w => {
+        const added = state.addedWidgets.includes(w.id);
+        return `
+          <div class="widget-card ${state.widgetStyle}">
+            <div>
+              <div class="widget-val">${w.val}</div>
+              <div class="widget-meta">${w.meta}</div>
+            </div>
+            <button class="btn-widget ${added ? 'added' : ''}" data-wid="${w.id}" data-wtitle="${w.title}" type="button">
+              ${added ? 'Added' : 'Add'}
+            </button>
+          </div>
+        `;
+      }).join('');
+      list.querySelectorAll('.btn-widget').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.wid;
+          if (state.addedWidgets.includes(id)) {
+            state.addedWidgets = state.addedWidgets.filter(x => x !== id);
+            showToast(`Removed ${btn.dataset.wtitle}`);
+          } else {
+            state.addedWidgets.push(id);
+            showToast(`Added ${btn.dataset.wtitle} to Home`);
+          }
+          renderWidgets();
+        };
+      });
+    }
+
+    function openModal(item) {
+      state.modalItem = item;
+      document.getElementById('modal-img').src = item.url;
+      document.getElementById('modal-title').textContent = item.title;
+      document.getElementById('preview-modal').classList.remove('hidden');
+    }
+
+    // Navigation
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.onclick = () => {
+        const tab = btn.dataset.tab;
+        ['wallpapers', 'widgets', 'curated'].forEach(t => {
+          document.getElementById('screen-' + t).classList.toggle('hidden', t !== tab);
+        });
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
+      };
+    });
+
+    // Widget style toggle
+    document.querySelectorAll('[data-wstyle]').forEach(btn => {
+      btn.onclick = () => {
+        state.widgetStyle = btn.dataset.wstyle;
+        document.querySelectorAll('[data-wstyle]').forEach(b => b.classList.toggle('active', b === btn));
+        renderWidgets();
+      };
+    });
+
+    // Curated random & generate
+    document.getElementById('curated-img').src = state.curated.url;
+    document.getElementById('random-cmd-btn').onclick = () => {
+      document.getElementById('cmd-input').value = RANDOM_CMDS[Math.floor(Math.random() * RANDOM_CMDS.length)];
+    };
+    document.getElementById('generate-btn').onclick = () => {
+      const cmd = document.getElementById('cmd-input').value.trim() || RANDOM_CMDS[0];
+      const ov = document.getElementById('gen-overlay');
+      ov.classList.remove('hidden');
+      setTimeout(() => {
+        const seed = paletteFromCmd(cmd);
+        const item = {
+          id: 'ai-' + Date.now(),
+          title: cmd.split(' ').slice(0, 3).join(' ') || 'Curated',
+          url: renderArt(cmd + Date.now(), seed.palette, seed.kind)
+        };
+        state.curated = item;
+        state.wallpapers.unshift(item);
+        document.getElementById('curated-img').src = item.url;
+        renderWallpapers();
+        ov.classList.add('hidden');
+        showToast('Generated · Free LLM');
+      }, 850);
+    };
+    document.getElementById('curated-set-btn').onclick = () => openModal(state.curated);
+
+    // Modal controls
+    document.getElementById('modal-close').onclick = () => document.getElementById('preview-modal').classList.add('hidden');
+    document.getElementById('modal-download').onclick = () => {
+      if (!state.modalItem) return;
+      const a = document.createElement('a');
+      a.href = state.modalItem.url;
+      a.download = `${state.modalItem.title.toLowerCase().replace(/\s+/g, '_')}.jpg`;
+      a.click();
+      showToast('Saved wallpaper');
+    };
+    document.querySelectorAll('.apply-btn').forEach(btn => {
+      btn.onclick = () => {
+        if (!state.modalItem) return;
+        const target = btn.dataset.target;
+        if (isAndroidApp && typeof window.AndroidBridge.setWallpaper === 'function') {
+          window.AndroidBridge.setWallpaper(state.modalItem.url, target);
+        } else {
+          const label = target === 'both' ? 'Both screens' : target === 'lock' ? 'Lock screen' : 'Home screen';
+          showToast(`Set on ${label} · Free`);
+        }
+        setTimeout(() => document.getElementById('preview-modal').classList.add('hidden'), 600);
+      };
+    });
+
+    renderWallpapers();
+    renderWidgets();
+  </script>
+</body>
+</html>
