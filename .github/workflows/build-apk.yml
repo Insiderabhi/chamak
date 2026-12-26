@@ -1,0 +1,65 @@
+name: Build & Release Android APK
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build Chamak APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Sync latest web app into Android APK assets
+        run: cp index.html android/app/src/main/assets/www/index.html
+
+      - name: Build Debug APK
+        working-directory: android
+        run: gradle assembleDebug --no-daemon
+
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Chamak.apk
+
+      - name: Upload APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Chamak-APK
+          path: Chamak.apk
+
+      - name: Publish APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.0' }}
+          name: "Chamak (चमक) ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.0' }} — Free APK"
+          body: |
+            ## Chamak (चमक) — Free Android Wallpaper App (₹0 / $0)
+            - **Wallpapers** — Pure OLED gallery with one-tap Lock / Home / Both setter
+            - **Widgets** — Minimal Clock, Weather, Battery & Calendar widgets (`Glass / Light / Dark`)
+            - **Curated** — Command-based wallpaper generator using a free open-source LLM
+            - 100% free forever · No ads · No credits · No watermarks
+
+            ### How to Install
+            1. Download **`Chamak.apk`** below on your Android phone.
+            2. Tap the file and allow *Install unknown apps* if prompted.
+            3. Open **Chamak** and enjoy!
+          files: Chamak.apk
+          make_latest: "true"
